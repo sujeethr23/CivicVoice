@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicVoice - Public Grievance Assistant</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #26364b;
+        }
+
+        header {
+            background: #173b70;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 { margin: 0; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-size: 14px;
+        }
+
+        .hero {
+            background: white;
+            text-align: center;
+            padding: 45px 15px;
+        }
+
+        .hero h1 {
+            color: #173b70;
+            font-size: 35px;
+        }
+
+        .hero p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: white;
+            max-width: 600px;
+            margin: 35px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ccd;
+            text-align: center;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 8px;
+        }
+
+        button:hover { background: #104f83; }
+
+        textarea {
+            width: 100%;
+            height: 110px;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccd5e0;
+            border-radius: 8px;
+            font-family: Arial;
+            font-size: 15px;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .section {
+            text-align: center;
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .card h3 { color: #173b70; }
+
+        .link-button {
+            display: inline-block;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            margin: 8px;
+        }
+
+        footer {
+            background: #173b70;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 600px) {
+            header { justify-content: center; }
+            nav { text-align: center; }
+            nav a { margin: 5px; display: inline-block; }
+            .hero h1 { font-size: 27px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🎙️ CivicVoice</h2>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/track">Track Complaint</a>
+        <a href="/dashboard">Admin Dashboard</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Your Voice. Your Community. Your Change.</h1>
+
+    <p>
+        Report local problems using your voice or text.
+        Register complaints and track their status easily.
+    </p>
+</section>
+
+<div class="container" id="report">
+    <h2>Public Grievance Assistant</h2>
+    <p>Describe your local problem below.</p>
+
+    <button onclick="startVoice()">🎤 Speak Complaint</button>
+
+    <textarea id="complaint"
+        placeholder="Speak or type your complaint here..."></textarea>
+
+    <br>
+
+    <button onclick="submitComplaint()">Submit Complaint</button>
+
+    <div id="result"></div>
+</div>
+
+<section class="section">
+    <h2>How CivicVoice Works</h2>
+
+    <div class="features">
+        <div class="card">
+            <h3>🎤 Report</h3>
+            <p>Citizens describe their local problems using voice or text.</p>
+        </div>
+
+        <div class="card">
+            <h3>🤖 Categorize</h3>
+            <p>The system automatically identifies complaint categories.</p>
+        </div>
+
+        <div class="card">
+            <h3>📋 Track</h3>
+            <p>Citizens receive a unique ID to check complaint status.</p>
+        </div>
+    </div>
+
+    <h2>Quick Access</h2>
+
+    <a href="/track" class="link-button">Track Complaint</a>
+    <a href="/dashboard" class="link-button">Admin Dashboard</a>
+</section>
+
+<footer>
+    <p>CivicVoice – Public Grievance Assistant</p>
+    <p>Making community problem reporting simpler.</p>
+</footer>
+
+<script>
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Speech recognition is not supported. Try Chrome.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+
+    recognition.onresult = function(event) {
+        document.getElementById("complaint").value =
+            event.results[0][0].transcript;
+    };
+
+    recognition.onerror = function(event) {
+        alert("Voice recognition error: " + event.error);
+    };
+
+    recognition.start();
+}
+
+async function submitComplaint() {
+    const description =
+        document.getElementById("complaint").value.trim();
+
+    const result = document.getElementById("result");
+
+    if (!description) {
+        alert("Please speak or type a complaint first.");
+        return;
+    }
+
+    try {
+        const response = await fetch("/submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({description: description})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Submission failed.");
+            return;
+        }
+
+        result.style.display = "block";
+        result.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = data.message || "Complaint Registered Successfully!";
+        result.appendChild(heading);
+
+        const details = [
+            ["Complaint ID", data.complaint_id],
+            ["Category", data.category],
+            ["Status", data.status]
+        ];
+
+        details.forEach(([label, value]) => {
+            const p = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            p.appendChild(strong);
+            p.appendChild(document.createTextNode(value || ""));
+            result.appendChild(p);
+        });
+
+        document.getElementById("complaint").value = "";
+
+    } catch (error) {
+        alert("Could not connect to the server. Please try again.");
+    }
+}
+</script>
+
+</body>
+</html>

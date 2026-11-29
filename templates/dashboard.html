@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CivicVoice Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #183153;
+        }
+
+        .summary {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h2 {
+            color: #2563eb;
+            margin: 5px 0;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 5px 5px 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input {
+            width: 280px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #183153;
+            color: white;
+        }
+
+        td select {
+            margin: 0;
+            width: auto;
+        }
+
+        .message {
+            margin-top: 10px;
+            color: #183153;
+        }
+
+        @media (max-width: 700px) {
+            .summary {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            input {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>CivicVoice – Admin Dashboard</h1>
+    <p>View and manage registered public complaints.</p>
+
+    <div class="summary">
+
+        <div class="card">
+            <p>Total Complaints</p>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Registered</p>
+            <h2 id="registered">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Resolved</p>
+            <h2 id="resolved">0</h2>
+        </div>
+
+	<div class="card">
+    	    <p>In Progress</p>
+  	    <h2 id="inProgress">0</h2>
+	</div>
+
+    </div>
+
+    <h2>Complaint Records</h2>
+
+    <input
+        type="text"
+        id="searchBox"
+        placeholder="Search complaint ID or description..."
+        oninput="filterComplaints()"
+    >
+
+    <select id="categoryFilter" onchange="filterComplaints()">
+        <option value="All">All Categories</option>
+        <option value="Garbage">Garbage</option>
+        <option value="Water">Water</option>
+        <option value="Road">Road</option>
+        <option value="Drainage">Drainage</option>
+        <option value="Electricity">Electricity</option>
+        <option value="Other">Other</option>
+    </select>
+    
+<select id="statusFilter" onchange="filterComplaints()">
+    <option value="All">All Statuses</option>
+    <option value="Registered">Registered</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Resolved">Resolved</option>
+</select>
+
+    <p id="message" class="message"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Complaint</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="complaintTable"></tbody>
+    </table>
+
+    <script>
+
+        let allComplaints = [];
+
+        // Load complaints from database
+        async function loadComplaints() {
+
+            try {
+                const response = await fetch("/complaints");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load complaints");
+                }
+
+                allComplaints = await response.json();
+
+                // Update dashboard statistics
+                document.getElementById("total").textContent =
+                    allComplaints.length;
+
+                document.getElementById("registered").textContent =
+                    allComplaints.filter(
+                        c => c.status === "Registered"
+                    ).length;
+
+                document.getElementById("resolved").textContent =
+                    allComplaints.filter(
+                        c => c.status === "Resolved"
+                    ).length;
+		document.getElementById("inProgress").textContent =
+    		    allComplaints.filter(
+        		c => c.status === "In Progress"
+    		    ).length;
+
+                filterComplaints();
+
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    "Error loading complaints. Please refresh the page.";
+                console.error(error);
+            }
+        }
+
+        // Search and filter complaints
+        function filterComplaints() {
+
+            const search = document
+                .getElementById("searchBox")
+                .value.toLowerCase();
+
+            const category = document
+                .getElementById("categoryFilter")
+                .value;
+
+	    const status = document
+    		.getElementById("statusFilter")
+    		.value;
+
+            const filtered = allComplaints.filter(c => {
+
+                const matchesSearch =
+                    c.complaint_id.toLowerCase().includes(search) ||
+                    c.description.toLowerCase().includes(search);
+
+                const matchesCategory =
+                    category === "All" ||
+                    c.category === category;
+
+                const matchesStatus =
+   		    status === "All" || c.status === status;
+
+		return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            const table =
+                document.getElementById("complaintTable");
+
+            table.innerHTML = "";
+
+            if (filtered.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="5">No complaints found.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(c => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    c.complaint_id,
+                    c.description,
+                    c.category,
+                    c.created_at
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                const statusCell = document.createElement("td");
+                const select = document.createElement("select");
+
+                ["Registered", "In Progress", "Resolved"].forEach(status => {
+
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+
+                    if (c.status === status) {
+                        option.selected = true;
+                    }
+
+                    select.appendChild(option);
+                });
+
+                select.addEventListener("change", function () {
+                    updateStatus(c.complaint_id, this.value);
+                });
+
+                statusCell.appendChild(select);
+                row.appendChild(statusCell);
+
+                table.appendChild(row);
+            });
+        }
+
+        // Update complaint status
+        async function updateStatus(complaintId, status) {
+
+            try {
+
+                const response = await fetch("/update_status", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        complaint_id: complaintId,
+                        status: status
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Update failed");
+                }
+
+                document.getElementById("message").textContent =
+                    result.message;
+
+                await loadComplaints();
+
+            } catch (error) {
+
+                document.getElementById("message").textContent =
+                    error.message;
+            }
+        }
+
+        // Load dashboard when page opens
+        loadComplaints();
+        // Automatically check for new complaints every 3 seconds
+	setInterval(loadComplaints, 3000);
+
+    </script>
+
+</body>
+</html>

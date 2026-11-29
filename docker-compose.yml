@@ -1,0 +1,15 @@
+
+services:
+  civicvoice:
+    build: .
+    container_name: civicvoice-app
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_PATH: /app/data/civicvoice.db
+    volumes:
+      - civicvoice_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  civicvoice_data:

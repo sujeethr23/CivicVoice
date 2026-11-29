@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicVoice - Track Complaint</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #173b70;
+            text-align: center;
+        }
+
+        p {
+            color: #555;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104f83;
+        }
+
+        #result {
+            margin-top: 25px;
+            line-height: 1.8;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Track Your Complaint</h1>
+    <p>Enter your CivicVoice complaint ID to check its latest status.</p>
+
+    <input
+        type="text"
+        id="complaintId"
+        placeholder="Example: CV-B425C272"
+    >
+
+    <button onclick="trackComplaint()">Track Complaint</button>
+
+    <div id="result"></div>
+
+    <a href="/" class="back">Back to Home</a>
+</div>
+
+<script>
+async function trackComplaint() {
+    const complaintId = document.getElementById("complaintId").value.trim();
+    const result = document.getElementById("result");
+
+    if (!complaintId) {
+        result.textContent = "Please enter your complaint ID.";
+        return;
+    }
+
+    result.textContent = "Checking complaint...";
+
+    try {
+        const response = await fetch("/track_complaint", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                complaint_id: complaintId
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.textContent = data.error || "Complaint not found.";
+            return;
+        }
+
+        result.innerHTML = "";
+
+        const details = [
+            ["Complaint ID", data.complaint_id],
+            ["Description", data.description],
+            ["Category", data.category],
+            ["Status", data.status],
+            ["Registered On", data.created_at]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            line.appendChild(strong);
+            line.appendChild(document.createTextNode(value || ""));
+            result.appendChild(line);
+        });
+
+    } catch (error) {
+        result.textContent = "Unable to connect. Please try again.";
+    }
+}
+</script>
+
+</body>
+</html>
